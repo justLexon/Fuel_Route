@@ -128,6 +128,7 @@ async function loadMapTile(browser: Browser, lat: number, lng: number, fuel: Gas
     (res) => res.url().endsWith("/gaspricemap/map") && res.request().method() === "POST",
     { timeout: MAP_TIMEOUT_MS }
   );
+  mapResponse.catch(() => {});
   // Only wait for the page to start loading; the full load (ads, trackers) can
   // take over 30 s, and all we need is the map request above.
   await page.goto(
