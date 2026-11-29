@@ -14,7 +14,7 @@
 //
 // Everything is cached per grid cell (src/lib/cells.ts), first in this server's
 // memory, then in Supabase, which all servers and users share
-// (_docs/supabase-cache.md). Station info is kept 365 days, prices 30 minutes.
+// (_docs/supabase-cache.md). Station info is kept 365 days, prices 7 days.
 // Without Supabase configured, only the memory cache is used.
 // https://wiki.openstreetmap.org/wiki/Overpass_API
 
@@ -243,11 +243,12 @@ async function loadOsmStations(cell: Cell): Promise<Station[]> {
 }
 
 // ---- Prices (GasBuddy) ------------------------------------------------------
-// Memory → Supabase → the GasBuddy scraper, all fresh for 30 minutes from the
-// scrape. Supabase decides which server scrapes a cell, so two users searching
-// the same area at once cause one scrape, not two.
+// Memory → Supabase → the GasBuddy scraper, all fresh for 7 days from the
+// scrape, to keep GasBuddy scraping rare (prices can be up to a week old).
+// Supabase decides which server scrapes a cell, so two users searching the
+// same area at once cause one scrape, not two.
 
-const PRICES_FRESH_MS = 30 * 60 * 1000;
+const PRICES_FRESH_MS = 7 * 24 * 60 * 60 * 1000;
 // After the scraper fails (e.g. the EC2 instance is stopped), skip it for a
 // minute; each search would otherwise wait for its full timeout.
 const PRICES_RETRY_MS = 60 * 1000;
