@@ -24,7 +24,7 @@ create table if not exists station_cells (
 );
 
 -- GasBuddy stations with their latest prices. Upserted in place, so there's no
--- price history. Prices older than 30 minutes aren't used.
+-- price history. Prices older than 7 days (set in the app) aren't used.
 create table if not exists gasbuddy_stations (
   id         bigint primary key,                   -- GasBuddy's station id
   lat        double precision not null,
@@ -52,7 +52,7 @@ create table if not exists addresses (
 );
 
 -- Decides who scrapes a price cell, atomically:
---   'fresh'   scraped in the last 30 minutes: read the database
+--   'fresh'   scraped recently (the app passes how long, now 7 days): read the database
 --   'busy'    someone else is scraping it right now: wait, then read
 --   'failed'  the last scrape failed under a minute ago: don't retry yet
 --   'claimed' the caller should scrape it now
